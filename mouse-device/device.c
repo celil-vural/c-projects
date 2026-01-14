@@ -5,9 +5,9 @@
 #include <stdlib.h>
 #include <fcntl.h>
 #include <unistd.h>
-#include <linux/input.h>
 
-void get_code(struct input_event *ie,char *code){
+
+void get_code(const struct input_event *ie,char *code){
 	switch (ie->code) {
             case REL_X:
 				strcpy(code,"REL_X");
@@ -51,11 +51,10 @@ void get_code(struct input_event *ie,char *code){
 	}
 }
 int getInputFileNames(char files[MAX_FILES][MAX_NAME]) {
-    DIR *dir;
     struct dirent *entry;
     int count = 0;
 
-    dir = opendir("/dev/input/by-id");
+    DIR *dir = opendir("/dev/input/by-id");
     if (!dir) {
         perror("opendir");
         return -1;
@@ -98,7 +97,7 @@ int main() {
         printf("Invalid index!\n");
         return 1;
     }
-    size_t len =strlen("/dev/input/by-id/") + strlen(files[index]) + 1;
+    const size_t len =strlen("/dev/input/by-id/") + strlen(files[index]) + 1;
     char *fullPath = malloc(len);
     if (!fullPath) {
         perror("malloc");
@@ -106,7 +105,7 @@ int main() {
     }
     snprintf(fullPath, len,"/dev/input/by-id/%s", files[index]);
     printf("Opening device: %s\n", fullPath);
-    int fd = open(fullPath,0, O_RDONLY);
+    const int fd = open(fullPath,0, O_RDONLY);
     printf("Device opened with fd: %d\n", fd);
     free(fullPath);
     if (fd < 0) {
@@ -115,14 +114,13 @@ int main() {
     }
     struct input_event ie;
     while (1) {
-        ssize_t n = read(fd, &ie, sizeof(ie));
+        const ssize_t n = read(fd, &ie, sizeof(ie));
         if (n == (ssize_t)sizeof(ie)) {
 			char code[15];
         	get_code(&ie,code);
 			printf("Event: time %ld.%06ld, type %d, code %s, value %d\n",
                    ie.time.tv_sec, ie.time.tv_usec, ie.type, code, ie.value);
         }
-
     }
     close(fd);
     return 0;
